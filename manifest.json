@@ -14,5 +14,6 @@
   },
   "omarchy": {
     "clonedFrom": "omarchy.lock"
-  }
+  },
+  "homepage": "https://github.com/linuxfruitsaladai/OMX-LockScreen-LFS"
 }

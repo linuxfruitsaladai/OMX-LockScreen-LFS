@@ -107,3 +107,31 @@ omarchy-shell lock status
 # Update a Git-installed copy
 omarchy plugin update zammy.omx-lockscreen-lfs && omarchy restart shell
 ```
+
+### Safe Removal
+
+Removing the plugin unloads it and restores Omarchy's default lock screen (`omarchy.lock`):
+
+```bash
+omarchy plugin remove zammy.omx-lockscreen-lfs
+omarchy restart shell
+```
+
+If you were previously using Omafaze and want to switch back to it instead of `omarchy.lock`:
+
+```bash
+omarchy plugin disable zammy.omx-lockscreen-lfs
+omarchy plugin enable io.github.palprateek.omafaze
+omarchy restart shell
+```
+
+---
+
+## Dependencies & License
+
+- **Required**: Omarchy Quattro shell (`quickshell`) and standard `omarchy-lock-password` PAM config (included with Omarchy).
+- **Optional**:
+  - `fprintd` — enables fingerprint indicator and unlock if a fingerprint sensor is enrolled.
+  - [Omafaze](https://github.com/palprateek/omafaze) (`/usr/bin/omafaze` + `omafaze-lock` PAM) — enables IR face unlock and Omafaze Polkit prompts; automatically hidden if not installed.
+- **License**: [MIT](LICENSE)
+
