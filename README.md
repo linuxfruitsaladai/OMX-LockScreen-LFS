@@ -1,50 +1,108 @@
 # OMX-LockScreen-LFS
 
-Animated Omarchy lock screen plugin (`zammy.omx-lockscreen-lfs`) inspired by the pixel-field background and etched `OMARCHY` wordmark on [omarchy.org](https://omarchy.org/), with password, fingerprint, and optional [Omafaze](https://github.com/palprateek/omafaze) face authentication.
+An animated Wayland session lock screen plugin (`zammy.omx-lockscreen-lfs`) for [Omarchy](https://omarchy.org/), replicating the animated Bayer-dithered pixel field and etched `OMARCHY` wordmark from **https://omarchy.org/** inside Quickshell — with password, fingerprint, and optional [Omafaze](https://github.com/palprateek/omafaze) face authentication.
 
-## Features
+---
 
-- **Website-faithful animated background**: 8×8 Bayer-dithered smoothed value noise, dual wandering orbs, interactive hover glow, click-and-hold pixel ring ripples, and automatic theme palette matching for all 22 Omarchy themes (plus fallback derivation for custom themes).
-- **Centered hero layout & animated `OMARCHY` wordmark**: Centered `OMARCHY` bitmap wordmark with sub-cell etch effects (`laseretch`, `beams`, `decrypt`, `middleout`, `sweep`), diagonal shimmer, clickable re-etch, and prompt ripple feedback on typing or wrong password.
-- **Low CPU, GPU & memory footprint**: Uses a `1px`-per-cell background `Canvas` with horizontal run-length `fillRect` batching, precomputed lookup tables, adaptive frame rate (~30 FPS idle / ~40 FPS active), and pauses completely when displays are blanked or unlocked.
-- **Full authentication support**: Supports Omarchy PAM password unlock, fingerprint (`fprintd`), and Omafaze IR face unlock + Polkit prompts (gracefully falling back to password/fingerprint when Omafaze is not installed).
+## Showcase
 
-## Install as an Omarchy Plugin (from Git)
+### 1. Lock-In Reveal & `OMARCHY` Wordmark Etch
+Staggered Bayer reveal across the pixel field while the `OMARCHY` wordmark etches in (`laseretch`) and settles into the 5-tone gradient logo, framed dead-center (`50% X, 50% Y`) above the Omafaze face glyph and password prompt.
 
-1. Disable any currently active `omarchy.lock` provider (`omarchy.lock` or `io.github.palprateek.omafaze`):
+![Lock-in reveal and wordmark etch animation](assets/demo-etch-reveal.gif)
 
+### 2. Interactive Glow, Typing Pulses & Error Shockwave
+Pointer movement lights nearby cells (`hover`/`crest`), typing emits subtle pixel ripples from the password field, clicking the `OMARCHY` wordmark cycles etch modes (`laseretch`, `beams`, `decrypt`, `middleout`, `sweep`), and failed password attempts trigger a shake + urgent-tinted shockwave ring.
+
+![Interactive pointer glow, typing pulses, click-to-etch, and error shockwave](assets/demo-interactive.gif)
+
+### 3. Live Omarchy Theme Synchronization
+Automatically follows `~/.local/state/omarchy/current/theme.name` with the exact `--t-field-*` palettes from `omarchy.org` across all 22 stock themes (`hackerman`, `tokyo-night`, `catppuccin`, `matte-black`, `lumon`, `retro-82`, etc.) plus dynamic color derivation for custom themes.
+
+![Live theme palette switching across Omarchy themes](assets/demo-themes.gif)
+
+---
+
+## How It Works
+
+### 1. Pixel Field Engine (`PixelFieldModel.js` & `PixelField.qml`)
+Ported directly from `omarchy.org`'s `HeroPixelField` and `wordmark-bitmap`:
+- **Noise & Dithering**:
+  - Generates a wraparound `128×128` smoothed value-noise grid (`VALUE_SEED = 10407530`, 2 passes of 3×3 box blur, min-max normalized) and a `4096`-entry hash noise array (`HASH_SEED = 663316`).
+  - Samples two counter-drifting octaves (`NOISE_SCALE = 9`, velocities `(0.14, -0.055)` and `(-0.08, 0.06)`) combined with per-cell sine twinkle, modulated by a radial vignette (`sqrt(nx² + ny² * 0.82)`) and a cubic quiet-zone falloff (`QUIET_RADIUS = 150`, `QUIET_POWER = 3`) around the face tile and password box.
+  - Quantizes cell brightness against a blended threshold (`0.78 * bayer8x8 + 0.22 * hashNoise`) into `bg`, `dim`, `mid`, and `lit`.
+- **Dual Orbs & 15×15 Pixel Ripples**:
+  - Two out-of-phase Lissajous ambient orbs (`H1`, `H2`) plus the live pointer glow (`pointerX`, `pointerY`) illuminate nearby background cells and wordmark pixels (`hover` / `crest`).
+  - Periodically (and on mouse click-and-hold release, keystroke, or wrong password), spawns expanding `15×15` pixel ring ripples (`RIPPLE_RING`) with cubic ease-out radius growth.
+- **Wordmark Etch Renderer (`wordmarkCanvas`)**:
+  - Dedicated overlay canvas sized strictly to the `81×19` `OMARCHY` wordmark (`w-[88%]`, `max-width: 896px`) iterating only over the ~480 lit cells.
+  - Supports `laseretch`, `beams`, `decrypt`, `middleout`, and `sweep` sub-cell animations (laser bars, half-blocks, cipher dots, and growing particle squares) settling over `220ms` into the 5-row vertical gradient (`crest → hover → lit → mid → dim`), plus a diagonal shimmer sweep every `5.5s` and subtle crest twinkle.
+
+### 2. CPU, GPU & Memory Optimizations
+- **`1px`-per-cell background `Canvas` + nearest-neighbor scaling**: Instead of allocating and rasterizing a full `1920×1080` (`~8 MB`) or `4K` (`~33 MB`) Canvas surface every frame, `fieldCanvas` renders at `gridCols × gridRows` (`~175×100` px, `< 100 KB`) and scales via GPU `Scale` transform with `smooth: false`.
+- **Horizontal run-length batching**: Adjacent cells sharing the same palette index in a row are merged into a single `ctx.fillRect(runStart, row, runLen, 1)` call, cutting draw calls several-fold.
+- **Precomputed per-cell typed arrays**: Static Bayer/hash thresholds, noise UV coordinates, wordmark masks, intro reveal delays, and a `256`-entry `SIN_LUT` are computed once in `rebuildGrid()`, avoiding `Math.sin()` and threshold math in the render loop.
+- **Zero-GC paint tick & squared-distance culling**: Scratch `Float32Array`/`Uint8Array` buffers reuse memory across frames, and `dSq < reachSq` rejects ~95% of cells before calling `Math.sqrt()`.
+- **Adaptive FPS & display-blank sleep**: Runs at `~30 FPS` (`34ms`) during ambient motion, steps up to `~40 FPS` (`25ms`) during active etch/pointer/ripple interaction, honors `Style.reduceMotion`, and stops completely (`animateBackground: false`) when unlocked or when `Service.qml` blanks the displays (`displaysBlanked`).
+- **No wallpaper subprocesses**: `refreshBackground()` and `refreshPoster()` do not spawn `bash`/`stat`/`ffmpeg` or decode unused wallpaper textures.
+
+### 3. Lock Screen & Authentication Architecture (`Service.qml` & `LockView.qml`)
+- Registered as a `keepLoaded: true` `service` plugin with `"omarchy": { "clonedFrom": "omarchy.lock" }` in `manifest.json`, so Omarchy's `shell.qml` grants it trusted `AuthServiceStore` session-lock privileges (`WlSessionLockSurface` + `ext-session-lock`).
+- **Layout**: `OMARCHY` wordmark centered at `(50% X, 50% Y)` (matching `omarchy.org` hero scale), with the Omafaze face glyph tile (`FaceGlyph.qml`) and `BorderSurface` password + fingerprint input field stacked symmetrically underneath.
+- **Authentication flows**:
+  - **Password PAM** (`omarchy-lock-password`) — always available fallback, with dot auto-scaling and wrong-password shake + error shockwave.
+  - **Fingerprint PAM** (`omarchy-lock-fingerprint`) — automatic detection via `fprintd` with sleep/wake backoff (`FingerprintModel.js`).
+  - **Omafaze Face Auth & Polkit** (`omafaze-lock`, `Polkit.qml`, `Settings.qml`) — optional IR face authentication and Polkit agent; automatically disabled/hidden when `/usr/bin/omafaze` is not present.
+
+---
+
+## File Overview
+
+| File | Purpose |
+| --- | --- |
+| `manifest.json` | Omarchy plugin manifest (`zammy.omx-lockscreen-lfs`, `clonedFrom: omarchy.lock`) |
+| `Service.qml` | Wayland `WlSessionLockSurface`, preview `PanelWindow`, PAM flows, DPMS blanking, & IPC (`lock`, `omafaze`) |
+| `LockView.qml` | Centered `OMARCHY` + Omafaze + password/fingerprint UI and entrance/shake/pulse wiring |
+| `PixelField.qml` | Dual-canvas (`fieldCanvas` + `wordmarkCanvas`) renderer, etch engine, orbs, ripples, & live theme watcher |
+| `PixelFieldModel.js` | Noise generators, 8×8 Bayer matrix, `81×19` wordmark bitmap, `15×15` ripple ring, & 22 theme palettes |
+| `FaceGlyph.qml`, `EnrollRing.qml`, `Settings.qml`, `Polkit.qml` | Omafaze face status indicator, enrollment UI, and Polkit authentication dialog |
+| `install.sh` | Local validation, installation to `~/.config/omarchy/plugins/`, and shell reload helper |
+
+---
+
+## Installation & Usage
+
+### Install from Git (Recommended)
+1. Disable any active `omarchy.lock` replacement first:
    ```bash
    omarchy plugin disable omarchy.lock
+   # or, if Omafaze is currently active:
+   omarchy plugin disable io.github.palprateek.omafaze
    ```
-
-2. Add and enable the plugin from Git:
-
+2. Add and enable the plugin:
    ```bash
-   omarchy plugin add https://github.com/LinuxFruitSalad-HAZK/OMX-LockScreen-LFS.git --enable
+   omarchy plugin add https://github.com/linuxfruitsaladai/OMX-LockScreen-LFS.git --enable
    ```
-
-3. Restart `omarchy-shell` once so Qt loads the new `keepLoaded` lock screen QML cleanly:
-
+3. Restart `omarchy-shell` once so Qt loads the `keepLoaded` lock QML into a fresh engine:
    ```bash
    omarchy restart shell
    ```
 
-## Local Development Install
-
-To validate, install, and reload from a local checkout:
-
+### Local Development Install
 ```bash
 ./install.sh
 ```
 
-## Preview, Lock & Update
-
+### Commands
 ```bash
 # Preview the lock screen without locking (click anywhere to close)
 omarchy-shell lock preview
 
-# Lock screen normally
+# Lock the screen
 omarchy system lock
+
+# Check lock service status
+omarchy-shell lock status
 
 # Update a Git-installed copy
 omarchy plugin update zammy.omx-lockscreen-lfs && omarchy restart shell
