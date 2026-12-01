@@ -1,25 +1,50 @@
-# OMX-LockScreen-LFS
+<p align="center">
+  <img src="assets/lockscreen-banner.png" alt="OMX-LockScreen-LFS pixel-art banner" width="100%" />
+</p>
 
-An animated Wayland session lock screen plugin (`linuxfruitsaladai.omx-lockscreen-lfs`) for [Omarchy](https://omarchy.org/), replicating the animated Bayer-dithered pixel field and etched `OMARCHY` wordmark from **https://omarchy.org/** inside Quickshell — with password, fingerprint, and optional [Omafaze](https://github.com/palprateek/omafaze) face authentication.
+<h1 align="center">🥗🔐 OMX-LockScreen-LFS</h1>
+
+<p align="center">
+  <b>Because a static blurred wallpaper shouldn't guard your Arch bowl.</b><br />
+  <sub>An animated Wayland session lock screen plugin (<code>linuxfruitsaladai.omx-lockscreen-lfs</code>) for <a href="https://omarchy.org/">Omarchy</a>, freshly tossed by <b>LinuxFruitSalad-HAZK</b>.</sub>
+</p>
+
+---
+
+### 🧪 What's Inside (`cat ~/.config/omx-lock.toml`)
+
+```toml
+[recipe]
+vibe      = "https://omarchy.org/ HeroPixelField + etched OMARCHY wordmark"
+layout    = "Dead-center OMARCHY (50% X, 50% Y) + Omafaze + Password stacked below"
+diet      = "1px-per-cell Canvas + run-length fillRect (< 100 KB VRAM, 0% CPU when blanked)"
+auth      = ["Password PAM", "Fingerprint (fprintd)", "Omafaze IR Face + Polkit (optional)"]
+themes    = "All 22 Omarchy stock palettes + live custom-theme fallback"
+```
 
 ---
 
 ## Showcase
 
 ### 1. Lock-In Reveal & `OMARCHY` Wordmark Etch
-Staggered Bayer reveal across the pixel field while the `OMARCHY` wordmark etches in (`laseretch`) and settles into the 5-tone gradient logo, framed dead-center (`50% X, 50% Y`) above the Omafaze face glyph and password prompt.
+Staggered Bayer reveal across the pixel field while the `OMARCHY` wordmark etches in (`laseretch`) and settles into the 5-tone gradient logo, dead-centered (`50% X, 50% Y`) above the Omafaze face glyph and password prompt.
 
 ![Lock-in reveal and wordmark etch animation](assets/demo-etch-reveal.gif)
 
-### 2. Interactive Glow, Typing Pulses & Error Shockwave
-Pointer movement lights nearby cells (`hover`/`crest`), typing emits subtle pixel ripples from the password field, clicking the `OMARCHY` wordmark cycles etch modes (`laseretch`, `beams`, `decrypt`, `middleout`, `sweep`), and failed password attempts trigger a shake + urgent-tinted shockwave ring.
-
-![Interactive pointer glow, typing pulses, click-to-etch, and error shockwave](assets/demo-interactive.gif)
-
-### 3. Live Omarchy Theme Synchronization
-Automatically follows `~/.local/state/omarchy/current/theme.name` with the exact `--t-field-*` palettes from `omarchy.org` across all 22 stock themes (`hackerman`, `tokyo-night`, `catppuccin`, `matte-black`, `lumon`, `retro-82`, etc.) plus dynamic color derivation for custom themes.
-
-![Live theme palette switching across Omarchy themes](assets/demo-themes.gif)
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/demo-interactive.gif" alt="Interactive pointer glow, typing pulses, click-to-etch, and error shockwave" width="100%" />
+      <br />
+      <sub><b>2. Hover Glow, Typing Ripples &amp; Click-to-Etch</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/demo-themes.gif" alt="Live Omarchy theme palette synchronization" width="100%" />
+      <br />
+      <sub><b>3. Live Sync Across 22+ Omarchy Themes</b></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -134,4 +159,3 @@ omarchy restart shell
   - `fprintd` — enables fingerprint indicator and unlock if a fingerprint sensor is enrolled.
   - [Omafaze](https://github.com/palprateek/omafaze) (`/usr/bin/omafaze` + `omafaze-lock` PAM) — enables IR face unlock and Omafaze Polkit prompts; automatically hidden if not installed.
 - **License**: [MIT](LICENSE)
-
