@@ -1092,7 +1092,7 @@ Item {
 
     function status(): string {
       return JSON.stringify({
-        plugin: "zammy.omx-lockscreen-lfs",
+        plugin: "linuxfruitsaladai.omx-lockscreen-lfs",
         lock: true,
         polkitRegistered: polkitDialog.agentRegistered,
         face: root.faceConfigured,

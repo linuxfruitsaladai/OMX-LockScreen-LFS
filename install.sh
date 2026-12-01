@@ -2,10 +2,8 @@
 set -euo pipefail
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PLUGIN_ID="zammy.omx-lockscreen-lfs"
+PLUGIN_ID="linuxfruitsaladai.omx-lockscreen-lfs"
 DEST_DIR="$HOME/.config/omarchy/plugins/$PLUGIN_ID"
-OLD_PLUGIN_ID="zammy.pixel-lock"
-OLD_DEST_DIR="$HOME/.config/omarchy/plugins/$OLD_PLUGIN_ID"
 
 mkdir -p "$DEST_DIR"
 find "$DEST_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
@@ -18,16 +16,11 @@ done
 
 omarchy plugin validate "$DEST_DIR"
 
-# Disable competing omarchy.lock providers before switching.
-for other_id in omarchy.lock io.github.palprateek.omafaze "$OLD_PLUGIN_ID"; do
-  if omarchy plugin list --json | jq -e --arg id "$other_id" 'any(.[]; .id == $id and .enabled)' >/dev/null; then
-    omarchy plugin disable "$other_id"
-  fi
-done
-
-if [[ -d "$OLD_DEST_DIR" ]]; then
-  rm -rf "$OLD_DEST_DIR"
-fi
+# Disable any other active omarchy.lock provider before switching.
+while IFS= read -r other_id; do
+  [[ -n "$other_id" && "$other_id" != "$PLUGIN_ID" ]] || continue
+  omarchy plugin disable "$other_id"
+done < <(omarchy plugin list --json | jq -r '.[] | select(.enabled and (.id == "omarchy.lock" or .clonedFrom == "omarchy.lock")) | .id')
 
 omarchy-shell shell rescanPlugins >/dev/null
 for (( attempt = 0; attempt < 40; attempt++ )); do

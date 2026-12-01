@@ -1,6 +1,6 @@
 # OMX-LockScreen-LFS
 
-An animated Wayland session lock screen plugin (`zammy.omx-lockscreen-lfs`) for [Omarchy](https://omarchy.org/), replicating the animated Bayer-dithered pixel field and etched `OMARCHY` wordmark from **https://omarchy.org/** inside Quickshell — with password, fingerprint, and optional [Omafaze](https://github.com/palprateek/omafaze) face authentication.
+An animated Wayland session lock screen plugin (`linuxfruitsaladai.omx-lockscreen-lfs`) for [Omarchy](https://omarchy.org/), replicating the animated Bayer-dithered pixel field and etched `OMARCHY` wordmark from **https://omarchy.org/** inside Quickshell — with password, fingerprint, and optional [Omafaze](https://github.com/palprateek/omafaze) face authentication.
 
 ---
 
@@ -60,7 +60,7 @@ Ported directly from `omarchy.org`'s `HeroPixelField` and `wordmark-bitmap`:
 
 | File | Purpose |
 | --- | --- |
-| `manifest.json` | Omarchy plugin manifest (`zammy.omx-lockscreen-lfs`, `clonedFrom: omarchy.lock`) |
+| `manifest.json` | Omarchy plugin manifest (`linuxfruitsaladai.omx-lockscreen-lfs`, `clonedFrom: omarchy.lock`) |
 | `Service.qml` | Wayland `WlSessionLockSurface`, preview `PanelWindow`, PAM flows, DPMS blanking, & IPC (`lock`, `omafaze`) |
 | `LockView.qml` | Centered `OMARCHY` + Omafaze + password/fingerprint UI and entrance/shake/pulse wiring |
 | `PixelField.qml` | Dual-canvas (`fieldCanvas` + `wordmarkCanvas`) renderer, etch engine, orbs, ripples, & live theme watcher |
@@ -105,7 +105,7 @@ omarchy system lock
 omarchy-shell lock status
 
 # Update a Git-installed copy
-omarchy plugin update zammy.omx-lockscreen-lfs && omarchy restart shell
+omarchy plugin update linuxfruitsaladai.omx-lockscreen-lfs && omarchy restart shell
 ```
 
 ### Safe Removal
@@ -113,14 +113,14 @@ omarchy plugin update zammy.omx-lockscreen-lfs && omarchy restart shell
 Removing the plugin unloads it and restores Omarchy's default lock screen (`omarchy.lock`):
 
 ```bash
-omarchy plugin remove zammy.omx-lockscreen-lfs
+omarchy plugin remove linuxfruitsaladai.omx-lockscreen-lfs
 omarchy restart shell
 ```
 
 If you were previously using Omafaze and want to switch back to it instead of `omarchy.lock`:
 
 ```bash
-omarchy plugin disable zammy.omx-lockscreen-lfs
+omarchy plugin disable linuxfruitsaladai.omx-lockscreen-lfs
 omarchy plugin enable io.github.palprateek.omafaze
 omarchy restart shell
 ```
