@@ -10,7 +10,7 @@ find "$DEST_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 
 for f in "$SRC_DIR"/*; do
   base="$(basename "$f")"
-  [[ "$base" == "install.sh" || "$base" == "assets" ]] && continue
+  [[ "$base" == "install.sh" || "$base" == "assets" || "$base" == "preview.png" ]] && continue
   cp -a "$f" "$DEST_DIR/$base"
 done
 
