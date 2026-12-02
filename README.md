@@ -16,6 +16,7 @@
 ```toml
 [recipe]
 vibe      = "https://omarchy.org/ HeroPixelField + etched OMARCHY wordmark"
+runtime   = "Omarchy 4.5 / 4.6+ (Quickshell inside omarchy-shell, Qt 6.12)"
 layout    = "Dead-center OMARCHY (50% X, 50% Y) + Omafaze + Password stacked below"
 diet      = "1px-per-cell Canvas + run-length fillRect (< 100 KB VRAM, 0% CPU when blanked)"
 auth      = ["Password PAM", "Fingerprint (fprintd)", "Omafaze IR Face + Polkit (optional)"]
@@ -129,6 +130,12 @@ omarchy system lock
 # Check lock service status
 omarchy-shell lock status
 
+# Validate manifest & QML, rescan, and inspect discovery
+PLUGIN_DIR="$HOME/.config/omarchy/plugins/linuxfruitsaladai.omx-lockscreen-lfs"
+omarchy plugin validate "$PLUGIN_DIR"
+/usr/lib/qt6/bin/qmllint -I "$OMARCHY_PATH/shell" "$PLUGIN_DIR/LockView.qml" "$PLUGIN_DIR/PixelField.qml"
+omarchy-shell shell rescanPlugins && omarchy plugin list --json | jq '.[] | select(.id == "linuxfruitsaladai.omx-lockscreen-lfs")'
+
 # Update a Git-installed copy
 omarchy plugin update linuxfruitsaladai.omx-lockscreen-lfs && omarchy restart shell
 ```
@@ -152,10 +159,19 @@ omarchy restart shell
 
 ---
 
+## Security & Privilege Boundary
+
+- Runs as a single `service` plugin inside `omarchy-shell` (`clonedFrom: "omarchy.lock"`, `keepLoaded: true`) — never launches a second Quickshell process.
+- Session unlock is gated strictly on PAM success (`omarchy-lock-password`, optional `omarchy-lock-fingerprint`, optional `omafaze-lock`).
+- `pkexec /usr/bin/omafaze` in `Settings.qml` uses a fixed binary path and runs only on explicit user interaction in Omafaze settings (never invoked automatically at lock time).
+- `install.sh` is strictly user-scoped (`~/.config/omarchy/plugins/`), contains no symlinks, no `curl`/`wget` pipe-to-shell, no sudoers modifications, and no `/tmp` PID files.
+
+---
+
 ## Dependencies & License
 
-- **Required**: Omarchy Quattro shell (`quickshell`) and standard `omarchy-lock-password` PAM config (included with Omarchy).
+- **Required**: Omarchy Quattro shell `4.5 / 4.6+` (`quickshell`, Qt `6.12`-compatible) and standard `omarchy-lock-password` PAM config (included with Omarchy).
 - **Optional**:
   - `fprintd` — enables fingerprint indicator and unlock if a fingerprint sensor is enrolled.
   - [Omafaze](https://github.com/palprateek/omafaze) (`/usr/bin/omafaze` + `omafaze-lock` PAM) — enables IR face unlock and Omafaze Polkit prompts; automatically hidden if not installed.
-- **License**: [MIT](LICENSE)
+- **License**: [MIT](LICENSE) (`"license": "MIT"` in `manifest.json`)

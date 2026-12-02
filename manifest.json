@@ -4,6 +4,7 @@
   "name": "OMX-LockScreen-LFS",
   "version": "1.0.0",
   "author": "LinuxFruitSalad-HAZK",
+  "license": "MIT",
   "description": "Animated Bayer-dithered pixel field and etched OMARCHY wordmark lock screen matching omarchy.org, with password, fingerprint, and Omafaze face unlock.",
   "kinds": [
     "service"
