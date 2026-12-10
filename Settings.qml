@@ -524,6 +524,7 @@ Item {
             }
 
             Text {
+              textFormat: Text.PlainText
               visible: root.loaded && root.appearances.length === 0
               text: "No face set up yet."
               color: root.foreground
@@ -563,6 +564,7 @@ Item {
             }
 
             Text {
+              textFormat: Text.PlainText
               visible: root.loaded && root.appearances.length >= root.maxAppearances
               width: parent.width
               wrapMode: Text.WordWrap

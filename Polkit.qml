@@ -504,6 +504,7 @@ Item {
     }
 
     Text {
+      textFormat: Text.PlainText
       anchors.horizontalCenter: card.horizontalCenter
       anchors.top: card.bottom
       anchors.topMargin: Style.space(10)
@@ -612,6 +613,7 @@ Item {
           }
 
           Text {
+            textFormat: Text.PlainText
             anchors.fill: parent
             visible: !agentMark.visible && !root.requesterPending
             text: "\uf023"

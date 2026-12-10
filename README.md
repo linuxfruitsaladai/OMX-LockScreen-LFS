@@ -15,19 +15,24 @@
 
 ```toml
 [recipe]
-vibe      = "https://omarchy.org/ HeroPixelField + etched OMARCHY wordmark"
+vibe      = "https://omarchy.org/ HeroPixelField + etched OMARCHY wordmark + OMX-Base 10M OKLCH sync"
 runtime   = "Omarchy 4.5 / 4.6+ (Quickshell inside omarchy-shell, Qt 6.12)"
 layout    = "Dead-center OMARCHY (50% X, 50% Y) + Omafaze + Password stacked below"
 diet      = "1px-per-cell Canvas + run-length fillRect (< 100 KB VRAM, 0% CPU when blanked)"
 auth      = ["Password PAM", "Fingerprint (fprintd)", "Omafaze IR Face + Polkit (optional)"]
-themes    = "All 22 Omarchy stock palettes + live custom-theme fallback"
+themes    = "All 22 Omarchy stock palettes + live OMX-Base Studio (1-5c, 500+ presets, Quirky & 10M randomizer)"
 ```
 
 ---
 
 ## Showcase
 
-### 1. Lock-In Reveal & `OMARCHY` Wordmark Etch
+### 1. Guided Setup & OMX-Base Studio Integration (Independent or Synced)
+Install standalone in 3 commands or pair with [**OMX-Base-theme**](https://github.com/linuxfruitsaladai/OMX-Base-theme) to set Lock Screen colors (`1–5` OKLab/OKLCH stops, `500` presets, `Quirky` harmony, custom pixel wordmarks) **independently** or **All 3 Together** (Wallpaper + Lock Screen + LUKS):
+
+![OMX-LockScreen-LFS setup and OMX-Base Studio sync](assets/demo-setup-omx-base.gif)
+
+### 2. Lock-In Reveal & `OMARCHY` Wordmark Etch
 Staggered Bayer reveal across the pixel field while the `OMARCHY` wordmark etches in (`laseretch`) and settles into the 5-tone gradient logo, dead-centered (`50% X, 50% Y`) above the Omafaze face glyph and password prompt.
 
 ![Lock-in reveal and wordmark etch animation](assets/demo-etch-reveal.gif)
@@ -89,8 +94,8 @@ Ported directly from `omarchy.org`'s `HeroPixelField` and `wordmark-bitmap`:
 | `manifest.json` | Omarchy plugin manifest (`linuxfruitsaladai.omx-lockscreen-lfs`, `clonedFrom: omarchy.lock`) |
 | `Service.qml` | Wayland `WlSessionLockSurface`, preview `PanelWindow`, PAM flows, DPMS blanking, & IPC (`lock`, `omafaze`) |
 | `LockView.qml` | Centered `OMARCHY` + Omafaze + password/fingerprint UI and entrance/shake/pulse wiring |
-| `PixelField.qml` | Dual-canvas (`fieldCanvas` + `wordmarkCanvas`) renderer, etch engine, orbs, ripples, & live theme watcher |
-| `PixelFieldModel.js` | Noise generators, 8×8 Bayer matrix, `81×19` wordmark bitmap, `15×15` ripple ring, & 22 theme palettes |
+| `PixelField.qml` | Dual-canvas (`fieldCanvas` + `wordmarkCanvas`) renderer, etch engine, orbs, ripples, `1–5c` stops, & live theme + `state.json` watcher |
+| `PixelFieldModel.js` | Noise generators, 8×8 Bayer matrix, `81×19` + dynamic `7×11` wordmark bitmap, `15×15` ripple ring, OKLCH math, `13` harmonies, & 22 theme palettes |
 | `FaceGlyph.qml`, `EnrollRing.qml`, `Settings.qml`, `Polkit.qml` | Omafaze face status indicator, enrollment UI, and Polkit authentication dialog |
 | `install.sh` | Local validation, installation to `~/.config/omarchy/plugins/`, and shell reload helper |
 
@@ -113,6 +118,11 @@ Ported directly from `omarchy.org`'s `HeroPixelField` and `wordmark-bitmap`:
    ```bash
    omarchy restart shell
    ```
+
+### Optional: Customize Lock Screen Independently with OMX-Base Studio
+When paired with [**OMX-Base-theme**](https://github.com/linuxfruitsaladai/OMX-Base-theme), `PixelField.qml` watches `~/.local/state/omarchy/omx-base/state.json` live:
+- Select **Lock Screen** in OMX-Base Studio (`omarchy-shell background openStudio`) to give your lock screen its own `1–5` color palette, `quirky`/`mixed`/`mono`/`dualtone` harmony, etch mode, and custom wordmark — completely independent of your wallpaper and LUKS screen.
+- Or click **All 3 Together** to keep Wallpaper, Lock Screen, and LUKS Boot synchronized automatically.
 
 ### Local Development Install
 ```bash

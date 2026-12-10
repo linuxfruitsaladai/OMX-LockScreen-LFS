@@ -125,7 +125,7 @@ Item {
   Rectangle {
     id: backdrop
     anchors.fill: parent
-    color: Commons.Color.background
+    color: pixelField.palette ? pixelField.palette.bgCss : Commons.Color.background
 
     readonly property real heroWordmarkHeight: pixelField.computedWordmarkHeight
     readonly property real heroWordmarkGap: Math.round(pixelField.computedCellSize * 4.2)
@@ -141,10 +141,9 @@ Item {
       objectName: "lockPixelField"
       anchors.fill: parent
       active: root.animateBackground
-      showWordmark: true
       wordmarkBottomY: backdrop.heroWordmarkBottomY
       quietRects: {
-        var rects = [{ x: inputField.x, y: inputField.y, w: inputField.width, h: inputField.height }]
+        let rects = [{ x: inputField.x, y: inputField.y, w: inputField.width, h: inputField.height }]
         if (faceTile.visible) {
           rects.push({ x: faceTile.x, y: faceTile.y, w: faceTile.width, h: faceTile.height })
         }
@@ -242,8 +241,9 @@ Item {
       width: root.fieldWidth
       height: root.fieldHeight
       anchors.horizontalCenter: parent.horizontalCenter
-      y: backdrop.heroWordmarkBottomY + backdrop.heroWordmarkGap
-        + (faceTile.visible ? faceTile.height + backdrop.heroFaceGap : 0)
+      y: pixelField.effectiveShowWordmark
+        ? (backdrop.heroWordmarkBottomY + backdrop.heroWordmarkGap + (faceTile.visible ? faceTile.height + backdrop.heroFaceGap : 0))
+        : (Math.round((backdrop.height - backdrop.heroPromptHeight) / 2) + (faceTile.visible ? faceTile.height + backdrop.heroFaceGap : 0))
       color: Commons.Color.lock.background
       borderSpec: root.inputBorderSpec
       radius: Style.cornerRadius
