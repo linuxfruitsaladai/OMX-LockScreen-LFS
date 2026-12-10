@@ -30,7 +30,7 @@ themes    = "All 22 Omarchy stock palettes + live OMX-Base Studio (1-5c, 500+ pr
 ### 1. Guided Setup & OMX-Base Studio Integration (Independent or Synced)
 Install standalone in 3 commands or pair with [**OMX-Base-theme**](https://github.com/linuxfruitsaladai/OMX-Base-theme) to set Lock Screen colors (`1–5` OKLab/OKLCH stops, `500` presets, `Quirky` harmony, custom pixel wordmarks) **independently** or **All 3 Together** (Wallpaper + Lock Screen + LUKS):
 
-![OMX-LockScreen-LFS setup and OMX-Base Studio sync](assets/demo-setup-omx-base.gif)
+![OMX-LockScreen-LFS setup and OMX-Base Studio sync](assets/demo-omx-base-sync.gif)
 
 ### 2. Lock-In Reveal & `OMARCHY` Wordmark Etch
 Staggered Bayer reveal across the pixel field while the `OMARCHY` wordmark etches in (`laseretch`) and settles into the 5-tone gradient logo, dead-centered (`50% X, 50% Y`) above the Omafaze face glyph and password prompt.
